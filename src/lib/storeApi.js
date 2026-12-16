@@ -227,6 +227,23 @@ export async function submitStoreFeedback({ rating, topic, feedback }) {
   return throwIfError(result);
 }
 
+export async function submitSupportInquiry({ email, message }) {
+  const normalizedEmail = email.trim();
+  const normalizedMessage = message.trim();
+  if (!normalizedEmail || !normalizedMessage) {
+    throw new Error("Provide your email address and a message.");
+  }
+  const feedbackText = `Contact email: ${normalizedEmail}\n\nInquiry:\n${normalizedMessage}`;
+  if (feedbackText.length > 1000) {
+    throw new Error("Your inquiry is too long. Please shorten your message.");
+  }
+  return submitStoreFeedback({
+    rating: null,
+    topic: "Support Inquiry",
+    feedback: feedbackText,
+  });
+}
+
 export async function uploadProductImage(file) {
   if (!file?.type?.startsWith("image/")) {
     throw new Error("Choose a valid image file.");

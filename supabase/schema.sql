@@ -78,11 +78,16 @@ on public.product_reviews (product_id, created_at desc);
 create table if not exists public.feedback (
   id uuid primary key default gen_random_uuid(),
   user_id uuid references auth.users (id) on delete set null,
-  rating smallint not null check (rating between 1 and 5),
-  topic text not null check (topic in ('Product Quality', 'Delivery Experience', 'Website & App', 'Suggestion')),
+  rating smallint check (rating between 1 and 5),
+  topic text not null check (topic in ('Product Quality', 'Delivery Experience', 'Website & App', 'Suggestion', 'Support Inquiry')),
   feedback_text text not null check (char_length(btrim(feedback_text)) between 10 and 1000),
   created_at timestamptz not null default now()
 );
+
+alter table public.feedback alter column rating drop not null;
+alter table public.feedback drop constraint if exists feedback_topic_check;
+alter table public.feedback add constraint feedback_topic_check
+check (topic in ('Product Quality', 'Delivery Experience', 'Website & App', 'Suggestion', 'Support Inquiry'));
 
 update public.products
 set price = case id
@@ -649,16 +654,21 @@ declare
   v_feedback public.feedback%rowtype;
   v_text text := trim(coalesce(p_feedback, ''));
 begin
-  if p_rating is null or p_rating < 1 or p_rating > 5 then
-    raise exception 'Choose a rating from 1 to 5 stars.';
-  end if;
   if p_topic is null or p_topic not in (
     'Product Quality',
     'Delivery Experience',
     'Website & App',
-    'Suggestion'
+    'Suggestion',
+    'Support Inquiry'
   ) then
     raise exception 'Choose a supported feedback topic.';
+  end if;
+  if p_topic = 'Support Inquiry' then
+    if p_rating is not null then
+      raise exception 'Support inquiries do not include a rating.';
+    end if;
+  elsif p_rating is null or p_rating < 1 or p_rating > 5 then
+    raise exception 'Choose a rating from 1 to 5 stars.';
   end if;
   if char_length(v_text) < 10 or char_length(v_text) > 1000 then
     raise exception 'Write feedback between 10 and 1000 characters.';

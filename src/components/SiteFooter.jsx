@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import ContactSupportModal from "./ContactSupportModal.jsx";
 import FeedbackModal from "./FeedbackModal.jsx";
 
 export default function SiteFooter() {
   const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [contactSupportOpen, setContactSupportOpen] = useState(false);
 
   function openFeedback() {
     setFeedbackOpen(true);
@@ -37,12 +39,13 @@ export default function SiteFooter() {
 
           <section className="site-footer-actions">
             <h2>Here to help</h2>
-            <a
+            <button
               className="site-footer-contact-button"
-              href="mailto:support@formandfield.in?subject=Form%20%26%20Field%20Support"
+              type="button"
+              onClick={() => setContactSupportOpen(true)}
             >
               Contact Support
-            </a>
+            </button>
             <button className="site-footer-feedback-button" type="button" onClick={openFeedback}>
               Feedback
             </button>
@@ -54,6 +57,7 @@ export default function SiteFooter() {
         </div>
       </footer>
       {feedbackOpen && <FeedbackModal onClose={() => setFeedbackOpen(false)} />}
+      {contactSupportOpen && <ContactSupportModal onClose={() => setContactSupportOpen(false)} />}
     </>
   );
 }

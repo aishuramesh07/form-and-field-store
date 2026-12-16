@@ -364,9 +364,11 @@ export default function AdminDashboard() {
           <article className="admin-feedback-entry" key={entry.id}>
             <div className="admin-feedback-entry-heading">
               <strong>{entry.topic}</strong>
-              <span className="order-rating-stars" aria-label={`${entry.rating} out of 5 stars`}>
-                {"★".repeat(entry.rating)}{"☆".repeat(5 - entry.rating)}
-              </span>
+              {entry.rating !== null && entry.rating !== undefined && (
+                <span className="order-rating-stars" aria-label={`${entry.rating} out of 5 stars`}>
+                  {"★".repeat(entry.rating)}{"☆".repeat(5 - entry.rating)}
+                </span>
+              )}
             </div>
             <p>{entry.feedback_text}</p>
             <time dateTime={entry.created_at}>{new Date(entry.created_at).toLocaleString()}</time>
