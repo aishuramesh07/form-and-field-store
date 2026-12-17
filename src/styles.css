@@ -157,7 +157,12 @@ main { min-height: 65vh; }
 .remove-button, .text-button { color: #74776c; background: none; border: 0; text-decoration: underline; font-size: 10px; cursor: pointer; padding: 3px 0; }
 .remove-button { color: #dc2626; font-weight: 700; }
 .remove-button:hover { color: #b91c1c; }
-.cart-quantity input { width: 60px; padding: 8px; border: 1px solid var(--line); background: transparent; }
+.cart-quantity input { width: 60px; padding: 8px 4px 8px 8px; border: 1px solid var(--line); background: transparent; }
+.cart-quantity input::-webkit-inner-spin-button,
+.cart-quantity input::-webkit-outer-spin-button {
+  opacity: 1;
+  -webkit-appearance: inner-spin-button;
+}
 .cart-item > strong { text-align: right; font-size: 11px; }
 .order-summary { padding: 23px; background: #efeee8; }
 .order-summary h2 { font: 500 22px var(--serif); margin: 0 0 23px; }
