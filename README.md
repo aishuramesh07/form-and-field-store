@@ -2,7 +2,7 @@
 
 A minimalist, full-stack e-commerce storefront and studio inventory management platform built with **React**, **Vite**, **Supabase (PostgreSQL)**, and deployed on **Vercel**.
 
-🌐 **Live Demo:** [https://vercel.app](https://vercel.app)
+🌐 **Live Demo:** https://form-and-field-store-seven.vercel.app/
 
 ---
 
@@ -29,7 +29,7 @@ A minimalist, full-stack e-commerce storefront and studio inventory management p
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com
+   git clone https://github.com/aishuramesh07/form-and-field-store
    cd form-and-field-store
    ```
 2. Install dependencies:
