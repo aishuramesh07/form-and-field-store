@@ -24,6 +24,17 @@ export function sortProductsByName(products) {
   return [...products].sort((a, b) => a.name.localeCompare(b.name));
 }
 
+export function filterProductsBySearch(products, query) {
+  const normalizedQuery = query.trim().toLocaleLowerCase();
+  if (!normalizedQuery) return products;
+
+  return products.filter((product) => {
+    const name = String(product.name || "").toLocaleLowerCase();
+    const category = String(product.category || "").toLocaleLowerCase();
+    return name.includes(normalizedQuery) || category.includes(normalizedQuery);
+  });
+}
+
 export function filterProductsByCategory(products, category, subcategory = "All") {
   if (category === "All") return products;
 

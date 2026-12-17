@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { getStockStatus } from "../data/inventory.js";
 import { getDefaultProductSize } from "../data/sizing.js";
 import { useShop } from "../context/ShopContext.jsx";
@@ -27,6 +27,7 @@ function BagIcon() {
 
 export default function ProductCard({ product }) {
   const { cart, addToCart, toggleWishlist, isWishlisted } = useShop();
+  const navigate = useNavigate();
   const [added, setAdded] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const addedTimer = useRef(null);
@@ -49,6 +50,13 @@ export default function ProductCard({ product }) {
     window.clearTimeout(addedTimer.current);
     setAdded(true);
     addedTimer.current = window.setTimeout(() => setAdded(false), 1800);
+  }
+
+  function handleBuyNow() {
+    if (!canAdd) return;
+    addToCart(product, 1, getDefaultProductSize(product));
+    navigate("/cart");
+    window.scrollTo(0, 0);
   }
 
   return (
@@ -81,9 +89,12 @@ export default function ProductCard({ product }) {
           <span className="product-price">{formatCurrency(product.price)}</span>
         </div>
         <p className="product-card-description">{product.description}</p>
-        <p className="product-rating" aria-label={`Rated ${rating.toFixed(1)} out of 5 from ${reviewsCount} reviews`}>
-          <span aria-hidden="true">★</span> {rating.toFixed(1)} <span className="product-review-count">({reviewsCount})</span>
-        </p>
+        <div className="product-rating-row">
+          <p className="product-rating" aria-label={`Rated ${rating.toFixed(1)} out of 5 from ${reviewsCount} reviews`}>
+            <span aria-hidden="true">★</span> {rating.toFixed(1)} <span className="product-review-count">({reviewsCount})</span>
+          </p>
+          <Link className="product-details-link" to={`/products/${product.id}`}>View Details</Link>
+        </div>
         <p className={`product-stock-status product-stock-${stock.tone}`} aria-live="polite">
           {stock.label}
         </p>
@@ -91,17 +102,26 @@ export default function ProductCard({ product }) {
           {stock.available === 0
             ? <NotifyMeButton product={product} />
             : (
-              <button
-                className="product-add-button"
-                type="button"
-                onClick={handleAddToBag}
-                disabled={!canAdd}
-              >
-                <BagIcon />
-                {!canAdd ? "Stock limit reached" : added ? "Added to Bag ✓" : "Add to Bag"}
-              </button>
+              <>
+                <button
+                  className="product-add-button"
+                  type="button"
+                  onClick={handleAddToBag}
+                  disabled={!canAdd}
+                >
+                  <BagIcon />
+                  {!canAdd ? "Stock limit reached" : added ? "Added to Bag ✓" : "Add to Bag"}
+                </button>
+                <button
+                  className="product-buy-button"
+                  type="button"
+                  onClick={handleBuyNow}
+                  disabled={!canAdd}
+                >
+                  Buy Now
+                </button>
+              </>
             )}
-          <Link className="product-details-button" to={`/products/${product.id}`}>Details</Link>
         </div>
       </div>
       {shareOpen && <ShareProductModal product={product} onClose={() => setShareOpen(false)} />}

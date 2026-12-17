@@ -4,6 +4,7 @@ import ProductGrid from "../components/ProductGrid.jsx";
 import { useShop } from "../context/ShopContext.jsx";
 import {
   filterProductsByCategory,
+  filterProductsBySearch,
   getProductCategories,
   getProductSubcategories,
   sortProductsByName,
@@ -20,9 +21,11 @@ export default function Home() {
   } = useShop();
   const [activeCategory, setActiveCategory] = useState("All");
   const [selectedSubcategory, setSelectedSubcategory] = useState("All");
+  const [searchQuery, setSearchQuery] = useState("");
   const categories = getProductCategories(products);
   const subcategories = getProductSubcategories(activeCategory);
-  const visibleProducts = sortProductsByName(filterProductsByCategory(products, activeCategory, selectedSubcategory));
+  const categoryProducts = filterProductsByCategory(products, activeCategory, selectedSubcategory);
+  const visibleProducts = sortProductsByName(filterProductsBySearch(categoryProducts, searchQuery));
 
   return (
     <>
@@ -95,9 +98,31 @@ export default function Home() {
             ))}
           </div>
         )}
+        <div className="product-search" role="search">
+          <label htmlFor="product-search">Search products</label>
+          <div className="product-search-control">
+            <span aria-hidden="true">⌕</span>
+            <input
+              id="product-search"
+              type="text"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              placeholder="Search by name or category"
+              autoComplete="off"
+            />
+            {searchQuery && (
+              <button type="button" onClick={() => setSearchQuery("")} aria-label="Clear product search">
+                ×
+              </button>
+            )}
+          </div>
+        </div>
         {productsLoading && <div className="notice" role="status">Loading the collection…</div>}
         {!productsLoading && productsError && <div className="notice notice-error" role="alert">{productsError}</div>}
-        {!productsLoading && !productsError && visibleProducts.length === 0 && (
+        {!productsLoading && !productsError && searchQuery.trim() && visibleProducts.length === 0 && (
+          <div className="notice" role="status">No products match “{searchQuery.trim()}”.</div>
+        )}
+        {!productsLoading && !productsError && !searchQuery.trim() && categoryProducts.length === 0 && (
           <div className="notice">There are no products in this collection yet.</div>
         )}
         {!productsLoading && !productsError && visibleProducts.length > 0 && <ProductGrid products={visibleProducts} />}

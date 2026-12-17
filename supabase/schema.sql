@@ -21,14 +21,14 @@ create table if not exists public.products (
   color text not null default '',
   badge text,
   active boolean not null default true,
-  stock integer not null default 10,
+  stock integer not null default 0,
   rating numeric(2, 1) not null default 4.8,
   reviews_count integer not null default 120,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
 
-alter table public.products add column if not exists stock integer not null default 10;
+alter table public.products add column if not exists stock integer not null default 0;
 alter table public.products add column if not exists subcategory text;
 update public.products
 set subcategory = category,

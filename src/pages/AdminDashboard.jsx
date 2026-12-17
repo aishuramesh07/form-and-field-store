@@ -14,13 +14,18 @@ const emptyProduct = {
   subcategory: "",
   price: "",
   mrp: "",
-  stock: "10",
+  stock: "",
   description: "",
   image: "",
   color: "",
   badge: "",
   active: true,
 };
+
+function getSku(product) {
+  const id = String(product.id || "").replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toUpperCase();
+  return `FF-${id || "NEW"}`.slice(0, 24);
+}
 
 function formatDeliveryDate(value) {
   if (!value) return "Not selected";
@@ -48,6 +53,7 @@ export default function AdminDashboard() {
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(emptyProduct);
   const [updatingOrderId, setUpdatingOrderId] = useState(null);
+  const [activeView, setActiveView] = useState("dashboard");
   const formRef = useRef(null);
 
   useEffect(() => {
@@ -83,7 +89,7 @@ export default function AdminDashboard() {
       subcategory: product.subcategory || "",
       price: String(product.price),
       mrp: product.mrp === null || product.mrp === undefined ? "" : String(product.mrp),
-      stock: String(product.stock ?? 10),
+      stock: product.stock === null || product.stock === undefined ? "" : String(product.stock),
     });
     setMessage("");
     formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -203,6 +209,25 @@ export default function AdminDashboard() {
 
   const sales = orders.reduce((total, order) => total + Number(order.total), 0);
   const sortedProducts = sortProductsByName(products);
+  const lowStockProducts = sortedProducts.filter((product) => Number(product.stock) <= 10);
+  const customerEmails = new Set(
+    orders.map((order) => order.customer_email).filter((email) => typeof email === "string" && email.trim())
+  );
+  const salesByMonth = Array.from({ length: 6 }, (_, index) => {
+    const date = new Date();
+    date.setMonth(date.getMonth() - (5 - index));
+    const month = date.getMonth();
+    const year = date.getFullYear();
+    const label = date.toLocaleDateString(undefined, { month: "short" });
+    const value = orders.reduce((total, order) => {
+      const orderDate = new Date(order.created_at);
+      return orderDate.getMonth() === month && orderDate.getFullYear() === year
+        ? total + Number(order.total || 0)
+        : total;
+    }, 0);
+    return { label, value };
+  });
+  const maxMonthlySales = Math.max(1, ...salesByMonth.map((month) => month.value));
 
   return (
     <section className="section-wrap content-page admin-page">
@@ -216,12 +241,81 @@ export default function AdminDashboard() {
       <p className="admin-intro">Manage the live catalog and keep customers up to date on their orders.</p>
       {(error || message) && <p className={error ? "notice notice-error" : "notice"} role={error ? "alert" : "status"}>{error || message}</p>}
 
-      <div className="stats-grid">
-        <article className="stat-card"><span>Products in catalog</span><strong>{products.length}</strong><small>Active and archived</small></article>
-        <article className="stat-card"><span>Orders</span><strong>{orders.length}</strong><small>All customer orders</small></article>
-        <article className="stat-card"><span>Order value</span><strong>{formatCurrency(sales)}</strong><small>Gross order total (INR)</small></article>
+      <div className="admin-tabs" role="tablist" aria-label="Admin views">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeView === "dashboard"}
+          className={activeView === "dashboard" ? "admin-tab active" : "admin-tab"}
+          onClick={() => setActiveView("dashboard")}
+        >
+          Dashboard
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeView === "inventory"}
+          className={activeView === "inventory" ? "admin-tab active" : "admin-tab"}
+          onClick={() => setActiveView("inventory")}
+        >
+          Inventory
+        </button>
       </div>
 
+      {activeView === "dashboard" && (
+        <>
+          <div className="stats-grid admin-stats-grid">
+            <article className="stat-card"><span>Total Sales</span><strong>{formatCurrency(sales)}</strong><small>Gross order total</small></article>
+            <article className="stat-card"><span>Total Orders</span><strong>{orders.length}</strong><small>All customer orders</small></article>
+            <article className="stat-card"><span>Total Customers</span><strong>{customerEmails.size}</strong><small>Unique customers</small></article>
+            <article className="stat-card"><span>Low Stock Items</span><strong>{lowStockProducts.length}</strong><small>10 units or fewer</small></article>
+          </div>
+
+          <div className="admin-dashboard-grid">
+            <section className="admin-panel sales-overview">
+              <div className="panel-heading"><h2>Sales Overview</h2><span className="muted">Last 6 months</span></div>
+              <div className="sales-chart" role="img" aria-label="Monthly sales bar chart">
+                {salesByMonth.map((month) => (
+                  <div className="sales-chart-column" key={`${month.label}-${month.value}`}>
+                    <span className="sales-chart-value">{month.value ? formatCurrency(month.value) : "—"}</span>
+                    <div className="sales-chart-track">
+                      <div
+                        className="sales-chart-bar"
+                        style={{ height: `${Math.max(month.value ? 8 : 2, (month.value / maxMonthlySales) * 100)}%` }}
+                      />
+                    </div>
+                    <span className="sales-chart-label">{month.label}</span>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <section className="admin-panel stock-summary">
+              <div className="panel-heading"><h2>Quick Stock Summary</h2></div>
+              {lowStockProducts.slice(0, 5).map((product) => (
+                <button
+                  type="button"
+                  className="stock-summary-row"
+                  key={product.id}
+                  onClick={() => {
+                    setActiveView("inventory");
+                    window.setTimeout(() => startEditing(product), 0);
+                  }}
+                >
+                  <span>
+                    <strong>{product.name}</strong>
+                    <small>{getSku(product)}</small>
+                  </span>
+                  <span className={Number(product.stock) === 0 ? "stock-count stock-out" : "stock-count"}>{product.stock} left</span>
+                </button>
+              ))}
+              {lowStockProducts.length === 0 && <p className="muted">All products have healthy stock levels.</p>}
+            </section>
+          </div>
+        </>
+      )}
+
+      {activeView === "inventory" && (
       <section className="admin-panel" ref={formRef}>
         <div className="panel-heading">
           <h2>{editingId ? "Edit product" : "Add a product"}</h2>
@@ -283,30 +377,48 @@ export default function AdminDashboard() {
           </div>
         </form>
 
-        <h2 className="admin-subheading">Catalog</h2>
-        <div className="admin-table">
+        <div className="inventory-heading">
+          <div>
+            <p className="eyebrow">Catalog</p>
+            <h2 className="admin-subheading">Inventory Management</h2>
+          </div>
+          <button type="button" className="button button-dark" onClick={() => { resetForm(); formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>
+            + Add New Product
+          </button>
+        </div>
+        <div className="inventory-table" role="table" aria-label="Product inventory">
+          <div className="inventory-table-head" role="row">
+            <span role="columnheader">SKU</span>
+            <span role="columnheader">Product Name</span>
+            <span role="columnheader">Stock</span>
+            <span role="columnheader">Price</span>
+            <span role="columnheader">Action</span>
+          </div>
           {sortedProducts.map((product) => (
-            <div className="admin-product" key={product.id}>
-              <img src={product.image} alt="" />
-              <span>
-                {product.name}
-                {Number(product.stock) <= 0 && stockNotificationCounts[product.id] > 0 && (
-                  <small className="stock-waitlist-badge">{stockNotificationCounts[product.id]} waiting</small>
-                )}
-                <small className="admin-product-state">{product.active ? "Visible" : "Hidden"} · Stock: {product.stock} · MRP: {product.mrp ? formatCurrency(product.mrp) : "Auto"}</small>
+            <div className="inventory-table-row" role="row" key={product.id}>
+              <span role="cell" className="inventory-sku">{getSku(product)}</span>
+              <span role="cell" className="inventory-product-name">
+                <img src={product.image} alt="" />
+                <span>
+                  <strong>{product.name}</strong>
+                  <small>{product.category}{product.subcategory ? ` · ${product.subcategory}` : ""}</small>
+                </span>
               </span>
-              <span>{product.category}</span>
-              <strong>{formatCurrency(product.price)}</strong>
-              <div className="admin-row-actions">
+              <span role="cell" className={Number(product.stock) <= 10 ? "inventory-stock low" : "inventory-stock"}>{product.stock}</span>
+              <strong role="cell">{formatCurrency(product.price)}</strong>
+              <span role="cell" className="inventory-actions">
                 <button className="text-button" type="button" onClick={() => startEditing(product)} disabled={uploadingImage}>Edit</button>
                 <button className="text-button danger-link" type="button" onClick={() => handleDeleteProduct(product)} disabled={uploadingImage}>Delete</button>
-              </div>
+              </span>
             </div>
           ))}
           {products.length === 0 && <p className="muted">No products in the catalog.</p>}
         </div>
       </section>
+      )}
 
+      {activeView === "dashboard" && (
+      <>
       <section className="admin-panel admin-orders-panel">
         <div className="panel-heading"><h2>Customer orders</h2></div>
         {orders.map((order) => (
@@ -376,6 +488,8 @@ export default function AdminDashboard() {
         ))}
         {customerFeedback.length === 0 && <p className="muted">No feedback received yet.</p>}
       </section>
+      </>
+      )}
     </section>
   );
 }

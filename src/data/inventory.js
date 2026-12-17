@@ -1,7 +1,7 @@
 export function getProductStock(stock) {
-  if (stock === null || stock === undefined || stock === "") return 10;
+  if (stock === null || stock === undefined || stock === "") return 0;
   const parsedStock = Number(stock);
-  return Number.isFinite(parsedStock) ? Math.max(0, Math.floor(parsedStock)) : 10;
+  return Number.isFinite(parsedStock) ? Math.max(0, Math.floor(parsedStock)) : 0;
 }
 
 export function getStockStatus(stock) {

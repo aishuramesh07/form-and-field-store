@@ -42,7 +42,7 @@ test("maps database product fields into the storefront product shape", () => {
   assert.equal(product.description, "");
   assert.equal(product.color, "");
   assert.equal(product.badge, "");
-  assert.equal(product.stock, 10);
+  assert.equal(product.stock, 0);
   assert.equal(product.rating, 4.8);
   assert.equal(product.reviewsCount, 120);
 });
@@ -129,8 +129,8 @@ test("uses stored MRP values and the approved 40% fallback for direct savings", 
   assert.equal(getDirectSavings(299, 449), 150);
 });
 
-test("formats live stock status and uses the default stock for older product rows", () => {
-  assert.equal(getProductStock(undefined), 10);
+test("formats live stock status and uses zero stock for older product rows", () => {
+  assert.equal(getProductStock(undefined), 0);
   assert.deepEqual(getStockStatus(12), { available: 12, label: "In Stock (12 available)", tone: "available" });
   assert.deepEqual(getStockStatus(3), { available: 3, label: "Only 3 left in stock!", tone: "low" });
   assert.deepEqual(getStockStatus(0), { available: 0, label: "Out of Stock", tone: "out" });

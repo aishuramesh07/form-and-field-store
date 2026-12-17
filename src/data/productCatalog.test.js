@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   filterProductsByCategory,
+  filterProductsBySearch,
   getProductCategories,
   getProductSubcategories,
   sortProductsByName,
@@ -46,6 +47,17 @@ test("sorts product names alphabetically without mutating the source array", () 
 
   assert.deepEqual(sortedProducts.map(({ name }) => name), ["Apple", "Mug", "Zebra"]);
   assert.deepEqual(unsortedProducts.map(({ name }) => name), ["Zebra", "Apple", "Mug"]);
+});
+
+test("filters products in real time by name or category", () => {
+  const searchableProducts = [
+    { id: "lamp", name: "Table Lamp", category: "Lighting" },
+    { id: "mug", name: "Stoneware Mug", category: "Kitchen" },
+  ];
+
+  assert.deepEqual(filterProductsBySearch(searchableProducts, "lamp").map(({ id }) => id), ["lamp"]);
+  assert.deepEqual(filterProductsBySearch(searchableProducts, "KITCH").map(({ id }) => id), ["mug"]);
+  assert.equal(filterProductsBySearch(searchableProducts, "   ").length, 2);
 });
 
 test("shows all Dresses by default and strictly filters Dress subcategories", () => {

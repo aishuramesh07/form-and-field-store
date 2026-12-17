@@ -329,7 +329,7 @@ export default function Cart() {
                 }
               }}
             >
-              <h3>Delivery details</h3>
+              <h3>Checkout &amp; Payment</h3>
               <label>Full name<input value={customerName} onChange={(event) => setCustomerName(event.target.value)} required /></label>
               <p className="muted">Order confirmation: {user.email}</p>
               <label>Street address<input value={shippingAddress.line1} onChange={(event) => setShippingAddress({ ...shippingAddress, line1: event.target.value })} required autoComplete="street-address" /></label>

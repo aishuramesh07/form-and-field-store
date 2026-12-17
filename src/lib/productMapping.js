@@ -13,7 +13,7 @@ export function mapProductRow(row) {
     color: row.color ?? "",
     badge: row.badge ?? "",
     active: row.active,
-    stock: Number(row.stock ?? 10),
+    stock: row.stock === null || row.stock === undefined || row.stock === "" ? 0 : Number(row.stock),
     rating: Number(row.rating ?? 4.8),
     reviewsCount: Number(row.reviews_count ?? 120),
   };
@@ -38,7 +38,7 @@ export function toProductRow(product) {
     color: product.color.trim(),
     badge: product.badge.trim() || null,
     active: product.active ?? true,
-    stock: Number(product.stock ?? 10),
+    stock: product.stock === null || product.stock === undefined || product.stock === "" ? 0 : Number(product.stock),
     rating: Number(product.rating ?? 4.8),
     reviews_count: Number(product.reviewsCount ?? 120),
   };

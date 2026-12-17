@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useShop } from "../context/ShopContext.jsx";
 import { formatCurrency } from "../lib/currency.js";
@@ -74,6 +74,7 @@ function TrustIcon({ kind }) {
 
 export default function ProductDetails() {
   const { productId } = useParams();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const {
     products,
@@ -168,6 +169,13 @@ export default function ProductDetails() {
     setAdded(true);
     window.clearTimeout(addedTimer.current);
     addedTimer.current = window.setTimeout(() => setAdded(false), 1800);
+  }
+
+  function handleBuyNow() {
+    if (availableToAdd < selectedQuantity || availableToAdd === 0 || (sizeOptions.length && !selectedSize)) return;
+    addToCart(product, selectedQuantity, selectedSize || null);
+    navigate("/cart");
+    window.scrollTo(0, 0);
   }
 
   async function handleReviewSubmit(event) {
@@ -405,19 +413,29 @@ export default function ProductDetails() {
           {stock === 0
             ? <NotifyMeButton product={product} variant="detail" />
             : (
-              <button
-                className="detail-add-to-bag"
-                type="button"
-                onClick={handleAdd}
-                disabled={availableToAdd === 0 || (sizeOptions.length > 0 && !selectedSize)}
-              >
-                <BagIcon />
-                {availableToAdd === 0
-                  ? "Stock limit reached"
-                  : sizeOptions.length > 0 && !selectedSize
-                    ? "Choose a size"
-                    : `Add to Bag • ${formatCurrency(product.price * selectedQuantity)}`}
-              </button>
+              <div className="detail-purchase-buttons">
+                <button
+                  className="detail-add-to-bag"
+                  type="button"
+                  onClick={handleAdd}
+                  disabled={availableToAdd === 0 || (sizeOptions.length > 0 && !selectedSize)}
+                >
+                  <BagIcon />
+                  {availableToAdd === 0
+                    ? "Stock limit reached"
+                    : sizeOptions.length > 0 && !selectedSize
+                      ? "Choose a size"
+                      : `Add to Bag • ${formatCurrency(product.price * selectedQuantity)}`}
+                </button>
+                <button
+                  className="detail-buy-now"
+                  type="button"
+                  onClick={handleBuyNow}
+                  disabled={availableToAdd === 0 || (sizeOptions.length > 0 && !selectedSize)}
+                >
+                  Buy Now
+                </button>
+              </div>
             )}
           <button
             className={`detail-round-action${wishlisted ? " is-wishlisted" : ""}`}
